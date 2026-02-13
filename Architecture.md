@@ -29,14 +29,14 @@ The application implements a three-tier error handling system:
 
 ### 1. HTTP Error Handling (Fixed Interval Retry)
 
-- **500-599 errors**: Retry with fixed 5-minute interval (max 3 attempts)
+- **500-599 errors**: Retry with fixed 5-minute interval (up to 3 retries, 4 attempts total)
 - **404 errors**: Skip (CSV not published yet)
 - **400-499 errors**: Log and skip (client errors)
 
 ### 2. Kafka Publishing (Exponential Backoff Retry)
 
 - **Success**: Messages published to Kafka topic
-- **Transient failure**: Retry with exponential backoff (1s, 2s, 4s) up to 3 attempts
+- **Transient failure**: Retry with exponential backoff (1s, 2s) up to 3 attempts
 - **Permanent failure**: Logs error after all retries exhausted
 
 ### 3. Recovery
@@ -60,7 +60,7 @@ Example retry flow:
 
 Retries only apply to 500-599 server errors. Client errors (4xx) and network errors are not retried.
 
-See [[Configuration]] for cron scheduling configuration.
+Cron scheduling is configured via the `CRON_SCHEDULE` environment variable (see `src/config.ts`).
 
 ## Design Decisions
 
